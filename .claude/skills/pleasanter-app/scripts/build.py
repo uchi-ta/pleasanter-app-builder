@@ -22,9 +22,15 @@ class SpecError(ValueError):
     pass
 
 
-def load_spec(path):
+def load_spec(path, for_register=False):
     spec = json.load(open(path, encoding='utf-8-sig'))
     spec['_dir'] = os.path.dirname(os.path.abspath(path))
+    if for_register and spec.get('ai'):
+        # 登録・ダッシュボード・説明書は、secret.txt に Claude API のキーが無ければ AI 機能を付けずに作る。
+        # サイトパッケージの出力（build.py 単体）はキーを使わないので、AI 機能を残す
+        from plapi import has_secret
+        if not has_secret('ClaudeApiKey'):
+            spec['_ai_skipped'] = [a['title'] for a in spec.pop('ai')]
     return spec
 
 

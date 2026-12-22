@@ -49,7 +49,11 @@
       });
     });
   }
-  function ymd(d) { return d.toISOString().slice(0, 10); }
+  function ymd(d) {
+    // toISOString は UTC の日付になるため、ローカル時刻の年・月・日から作る
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
   function dateRange(spec) {
     var now = new Date(), y = now.getFullYear(), m = now.getMonth(), today = new Date(y, m, now.getDate());
     var add = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };

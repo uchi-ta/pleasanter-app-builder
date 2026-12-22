@@ -38,7 +38,10 @@ def ai_test(spec_path, timings):
     # AI 対象テーブルの未完了レコード1件でトリガーを入れ、出力列が埋まることを確かめる
     import build as B
     from plapi import Client
-    spec = B.load_spec(spec_path)
+    spec = B.load_spec(spec_path, for_register=True)
+    if spec.get('_ai_skipped'):
+        print('■ AI動作確認: secret.txt に ClaudeApiKey が無いため、AI 機能は付けていません（省略）')
+        return True
     if not spec.get('ai'):
         return True
     result = json.load(open(os.path.join(spec['_dir'], 'result.json'), encoding='utf-8'))

@@ -218,7 +218,9 @@ def main():
                     help='登録済みアプリ（result.json）の設定だけを spec の内容で更新する。データは変更しない')
     a = ap.parse_args()
     t0 = time.time()
-    spec = B.load_spec(a.spec)
+    spec = B.load_spec(a.spec, for_register=True)
+    if spec.get('_ai_skipped'):
+        log('注意: secret.txt に ClaudeApiKey が無いため、AI 機能を付けずに登録します: ' + ', '.join(spec['_ai_skipped']))
     try:
         built = B.build(spec)
     except B.SpecError as e:

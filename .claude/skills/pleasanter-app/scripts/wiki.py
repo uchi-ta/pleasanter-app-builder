@@ -186,7 +186,7 @@ def main():
     ap.add_argument('spec')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
-    spec = B.load_spec(a.spec)
+    spec = B.load_spec(a.spec, for_register=True)
     B.apply_ai(spec, {t['key']: t for t in spec['tables']})  # AI機能で追加される列・実行条件を説明書に反映する
     for t in spec['tables']:
         B.auto_complete(t)  # 自動で補ったビューも説明書に載せる

@@ -170,7 +170,7 @@ def main():
     ap.add_argument('spec')
     ap.add_argument('--only')
     a = ap.parse_args()
-    spec = B.load_spec(a.spec)
+    spec = B.load_spec(a.spec, for_register=True)
     result_path = os.path.join(spec['_dir'], 'result.json')
     result = json.load(open(result_path, encoding='utf-8'))
     tables = {t['key']: t for t in spec['tables']}

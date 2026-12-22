@@ -18,14 +18,26 @@ class ApiError(RuntimeError):
     pass
 
 
+def read_secret(secret_path=None):
+    # secret.txt を「名前:値」の辞書で返す
+    path = os.path.abspath(secret_path or os.environ.get('PLEASANTER_SECRET') or DEFAULT_SECRET)
+    conf = {}
+    for line in open(path, encoding='utf-8-sig'):
+        if ':' in line:
+            k, v = line.strip().split(':', 1)
+            conf[k.strip()] = v.strip()
+    return conf
+
+
+def has_secret(name, secret_path=None):
+    # 値が空、または secret.txt.example の「<...>」のままなら、無いものとして扱う
+    v = read_secret(secret_path).get(name, '')
+    return bool(v) and not v.startswith('<')
+
+
 class Client:
     def __init__(self, secret_path=None):
-        path = os.path.abspath(secret_path or os.environ.get('PLEASANTER_SECRET') or DEFAULT_SECRET)
-        conf = {}
-        for line in open(path, encoding='utf-8-sig'):
-            if ':' in line:
-                k, v = line.strip().split(':', 1)
-                conf[k.strip()] = v.strip()
+        conf = read_secret(secret_path)
         self.items_url = conf['PleasanterApiUrl'].rstrip('/') + '/'
         self.api_root = self.items_url.rsplit('items/', 1)[0]
         self.web_root = self.api_root.rsplit('api/', 1)[0]
